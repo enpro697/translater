@@ -38,6 +38,411 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
         .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* =========================================================
+           フローティング単語ピッカー用CSS（eitangoapp・Topic Lounge互換）
+           ========================================================= */
+        #word-picker-popup {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            z-index: 90;
+            background: #ffffff;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            padding: 6px 7px 7px 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            width: 266px;
+            max-width: calc(100vw - 16px);
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            opacity: 0.97;
+            overflow: visible;
+        }
+        #word-picker-popup.hidden {
+            display: none !important;
+        }
+        .dark #word-picker-popup {
+            background: #1C1C1E;
+            color: #F3F4F6;
+            border-color: #374151;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+        }
+        #word-picker-popup.list-open {
+            width: 50vw;
+            min-width: 286px;
+            max-width: 92vw;
+            max-height: 85vh;
+            opacity: 0.99;
+        }
+        .wp-top-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        #word-picker-handle {
+            cursor: move;
+            touch-action: none;
+            color: #9ca3af;
+            font-size: 15px;
+            line-height: 1;
+            padding: 4px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .wp-btn {
+            padding: 5px 7px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            white-space: nowrap;
+            line-height: 1.2;
+            flex: 1;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .wp-btn-primary {
+            background-color: #007AFF;
+            color: #ffffff;
+            border: 1px solid #007AFF;
+        }
+        .wp-btn-primary:hover {
+            background-color: #0066D6;
+        }
+        .wp-btn-list {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        .dark .wp-btn-list {
+            background-color: #2C2C2E;
+            color: #E5E7EB;
+            border-color: #4B5563;
+        }
+        .wp-btn-list:hover {
+            background-color: #e5e7eb;
+        }
+        .dark .wp-btn-list:hover {
+            background-color: #3A3A3C;
+        }
+        .wp-btn-list.active {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            border-color: #3b82f6;
+        }
+        .dark .wp-btn-list.active {
+            background-color: #1e3a8a;
+            color: #93c5fd;
+            border-color: #60a5fa;
+        }
+        .wp-btn-wc {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            border: 1px solid #d1d5db;
+            flex: 0 0 auto;
+            padding: 5px 8px;
+        }
+        .dark .wp-btn-wc {
+            background-color: #2C2C2E;
+            color: #F3F4F6;
+            border-color: #4B5563;
+        }
+        .wp-btn-wc:hover {
+            background-color: #e5e7eb;
+        }
+        .dark .wp-btn-wc:hover {
+            background-color: #3A3A3C;
+        }
+        .wp-btn-wc.editing {
+            background-color: #16a34a;
+            color: #ffffff;
+            border-color: #16a34a;
+        }
+        .wp-btn-wc.editing:hover {
+            background-color: #15803d;
+        }
+        .wp-btn-cancel {
+            background-color: #f3f4f6;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            flex: 0 0 auto;
+            padding: 5px 7px;
+        }
+        .dark .wp-btn-cancel {
+            background-color: #2C2C2E;
+            color: #9CA3AF;
+            border-color: #4B5563;
+        }
+
+        #word-picker-input {
+            width: 100%;
+            min-height: 28px;
+            max-height: 120px;
+            padding: 4px 7px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background-color: #f9fafb;
+            color: #111827;
+            font-family: inherit;
+            font-size: 12.5px;
+            line-height: 1.35;
+            box-sizing: border-box;
+            resize: none;
+            overflow-y: hidden;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            user-select: text;
+            -webkit-user-select: text;
+            flex-shrink: 0;
+        }
+        .dark #word-picker-input {
+            background-color: #2C2C2E;
+            color: #F9FAFB;
+            border-color: #4B5563;
+        }
+        #word-picker-input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 1px rgba(0, 122, 255, 0.35);
+        }
+
+        /* *追加：標準テキスト選択用エリア */
+        #wc-selector-wrap {
+            width: 100%;
+            min-height: 36px;
+            max-height: 160px;
+            overflow-y: auto;
+            padding: 6px 8px;
+            border: 1.5px solid #007AFF;
+            border-radius: 6px;
+            background-color: #f9fafb;
+            color: #111827;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.45;
+            box-sizing: border-box;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            user-select: text;
+            -webkit-user-select: text;
+            flex-shrink: 0;
+        }
+        .dark #wc-selector-wrap {
+            background-color: #2C2C2E;
+            color: #F9FAFB;
+            border-color: #60A5FA;
+        }
+        #wc-text-display {
+            display: block;
+            width: 100%;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* 保存済み単語一覧パネル */
+        #word-picker-list-panel {
+            display: flex;
+            flex-direction: column;
+            height: 46vh;
+            max-height: calc(100vh - 160px);
+            min-height: 0;
+            overflow: hidden;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 6px;
+            margin-top: 2px;
+            box-sizing: border-box;
+        }
+        .dark #word-picker-list-panel {
+            border-top-color: #374151;
+        }
+        .wp-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            color: #6b7280;
+            padding: 0 2px 6px;
+            border-bottom: 1px dashed #d1d5db;
+            margin-bottom: 4px;
+            flex-shrink: 0;
+        }
+        .dark .wp-list-header {
+            color: #9CA3AF;
+            border-bottom-color: #4B5563;
+        }
+        #word-picker-list-body {
+            flex: 1 1 0%;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+        .wp-list-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            padding-top: 6px;
+            margin-top: 4px;
+            border-top: 1px dashed #d1d5db;
+            flex-shrink: 0;
+        }
+        .dark .wp-list-pagination {
+            border-top-color: #4B5563;
+        }
+        .wp-page-btn {
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            padding: 2px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            line-height: 1.4;
+            cursor: pointer;
+        }
+        .dark .wp-page-btn {
+            background-color: #2C2C2E;
+            color: #E5E7EB;
+            border-color: #4B5563;
+        }
+        .wp-page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .wp-page-info {
+            font-size: 12px;
+            color: #6b7280;
+            font-weight: bold;
+            min-width: 48px;
+            text-align: center;
+        }
+        .dark .wp-page-info {
+            color: #9CA3AF;
+        }
+        .saved-word-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            padding: 6px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background-color: #f9fafb;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        .dark .saved-word-row {
+            border-color: #374151;
+            background-color: #2C2C2E;
+        }
+        .saved-word-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+            align-items: center;
+        }
+        .saved-word-action-btn {
+            padding: 3px 7px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            line-height: 1.2;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .saved-word-btn-edit {
+            background-color: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        .dark .saved-word-btn-edit {
+            background-color: #1C1C1E;
+            color: #E5E7EB;
+            border-color: #4B5563;
+        }
+        .saved-word-btn-done {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: 1px solid #16a34a;
+        }
+        .saved-word-btn-cancel {
+            background-color: #ffffff;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            flex-shrink: 0;
+        }
+        .dark .saved-word-btn-cancel {
+            background-color: #1C1C1E;
+            color: #9CA3AF;
+            border-color: #4B5563;
+        }
+        .saved-word-btn-del {
+            background: none;
+            color: #ef4444;
+            border: 1px solid #ef4444;
+        }
+        .saved-word-btn-del:hover {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        .saved-word-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            padding-top: 2px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .saved-word-edit-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            min-height: 26px;
+            padding: 3px 6px;
+            border: 1px solid #007AFF;
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: #111827;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.4;
+            box-sizing: border-box;
+            resize: none;
+            overflow-y: hidden;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .dark .saved-word-edit-input {
+            background-color: #1C1C1E;
+            color: #F9FAFB;
+        }
+        .saved-word-empty {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+            padding: 20px 8px;
+        }
     </style>
 </head>
 <body class="text-black dark:text-gray-100 flex bg-[#F2F2F7] dark:bg-black">
@@ -85,7 +490,7 @@
             </button>
             <h1 class="text-[17px] font-semibold tracking-tight mx-auto select-none dark:text-white">Bilingual Reader</h1>
             
-            <button id="settingsBtn" title="設定" class="p-1.5 -mr-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ios-btn transition-colors">
+            <button id="settingsBtn" title="設定・英単語帳管理" class="p-1.5 -mr-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ios-btn transition-colors">
                 <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.25" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -207,22 +612,83 @@
 
     <!-- UI共通設定ドロワー -->
     <div id="settingsDrawerOverlay" class="fixed inset-0 bg-black/40 z-40 hidden opacity-0 transition-opacity duration-300"></div>
-    <div id="settingsDrawer" class="fixed top-0 right-0 h-full w-[280px] bg-white dark:bg-[#1C1C1E] z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
+    <div id="settingsDrawer" class="fixed top-0 right-0 h-full w-[290px] bg-white dark:bg-[#1C1C1E] z-50 transform translate-x-full transition-transform duration-300 shadow-2xl flex flex-col">
         <div class="px-5 py-4 border-b-[2px] border-[#007AFF] flex justify-between items-center">
-            <h2 class="text-[16px] font-bold text-[#007AFF]">設定</h2>
+            <h2 class="text-[16px] font-bold text-[#007AFF]">設定・英単語帳</h2>
             <button id="closeSettingsDrawerBtn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white text-2xl font-bold leading-none">&times;</button>
         </div>
-        <div class="p-5 flex flex-col gap-3">
-            <label class="text-[13px] text-gray-800 dark:text-gray-200">テーマ設定</label>
-            <div class="relative">
-                <select id="themeSelect" class="w-full p-2 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded-[4px] text-[14px] outline-none focus:border-[#007AFF] dark:text-white appearance-none cursor-pointer">
-                    <option value="light">ライトモード</option>
-                    <option value="dark">ダークモード</option>
-                    <option value="system">システム設定に従う</option>
-                </select>
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
-                    <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+        <div class="p-5 flex flex-col gap-5 overflow-y-auto">
+            <!-- テーマ設定 -->
+            <div class="flex flex-col gap-2 pb-4 border-b border-gray-200 dark:border-gray-800">
+                <label class="text-[13px] font-bold text-gray-800 dark:text-gray-200">テーマ設定</label>
+                <div class="relative">
+                    <select id="themeSelect" class="w-full p-2 bg-white dark:bg-[#2C2C2E] border border-gray-200 dark:border-gray-700 rounded-[6px] text-[14px] outline-none focus:border-[#007AFF] dark:text-white appearance-none cursor-pointer">
+                        <option value="light">ライトモード</option>
+                        <option value="dark">ダークモード</option>
+                        <option value="system">システム設定に従う</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-500">
+                        <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                    </div>
                 </div>
+            </div>
+
+            <!-- 英単語ピッカー＆ローカルキャッシュ共有（eitangoapp・Topic Lounge連携） -->
+            <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[13.5px] font-bold text-gray-800 dark:text-gray-100">単語選択可</span>
+                    <div class="flex items-center gap-3 text-[13px] font-semibold">
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="word-select-mode" value="on" class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>ON</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer select-none">
+                            <input type="radio" name="word-select-mode" value="off" checked class="text-[#007AFF] focus:ring-0 cursor-pointer">
+                            <span>OFF</span>
+                        </label>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed">
+                    ONにすると画面右下にフローティング単語ピッカーが表示されます。英文から気になる単語・熟語を範囲選択して保存でき、同一ブラウザの <strong>Vocab Master (eitangoapp)</strong> や <strong>Topic Lounge</strong> とキャッシュ共有＆未同期フラグ連携します。
+                </p>
+
+                <button type="button" id="copySavedWordsBtn" class="w-full py-2 px-3 rounded-lg bg-gray-100 dark:bg-[#2C2C2E] hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-800 dark:text-gray-100 ios-btn">
+                    保存済単語一括コピー (0)
+                </button>
+
+                <div class="flex justify-end">
+                    <button type="button" id="clearSavedWordsBtn" class="py-1.5 px-3 rounded-md border border-red-400 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 text-[12px] font-semibold ios-btn">
+                        一括削除
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 単語選択用フローティングポップアップ -->
+    <div id="word-picker-popup" class="hidden">
+        <div class="wp-top-row">
+            <span id="word-picker-handle" title="ドラッグして移動">⠿</span>
+            <button type="button" id="wpAddBtn" class="wp-btn wp-btn-primary">追加</button>
+            <button type="button" id="word-picker-list-btn" class="wp-btn wp-btn-list">一覧表示</button>
+            <button type="button" id="word-picker-wc-cancel-btn" class="wp-btn wp-btn-cancel hidden">戻る</button>
+            <button type="button" id="word-picker-wc-btn" class="wp-btn wp-btn-wc">*追加</button>
+        </div>
+        <textarea id="word-picker-input" rows="1" placeholder="選択/編集..."></textarea>
+        <div id="wc-selector-wrap" class="hidden">
+            <div id="wc-text-display"></div>
+        </div>
+        <div id="word-picker-list-panel" class="hidden">
+            <div class="wp-list-header">
+                <span>保存済み単語 (<span id="word-picker-list-count">0</span>件)</span>
+                <span style="font-size: 10.5px;">新しい順</span>
+            </div>
+            <div id="word-picker-list-body"></div>
+            <div id="word-picker-list-pagination" class="wp-list-pagination hidden">
+                <button type="button" id="word-picker-page-prev" class="wp-page-btn">＜</button>
+                <span id="word-picker-page-info" class="wp-page-info">1 / 1</span>
+                <button type="button" id="word-picker-page-next" class="wp-page-btn">＞</button>
             </div>
         </div>
     </div>
@@ -239,7 +705,7 @@
     </div>
 
     <!-- トースト通知 -->
-    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 dark:bg-gray-100 text-white dark:text-black px-4 py-2 rounded-full text-[14px] opacity-0 transition-opacity duration-300 pointer-events-none z-50 shadow-lg">
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-gray-800 dark:bg-gray-100 text-white dark:text-black px-4 py-2 rounded-full text-[14px] opacity-0 transition-opacity duration-300 pointer-events-none z-[120] shadow-lg">
         コピーしました
     </div>
 
@@ -262,6 +728,13 @@ CRITICAL RULES for chunking output:
 - The maximum length of a single chunk MUST NOT exceed 10 lines.
 - ALWAYS split at natural sentence boundaries.
 `;
+
+        const SHARED_WORD_KEYS = {
+            SAVED_WORDS: 'vocab_saved_words',
+            UNSYNCED_FLAG: 'vocab_unsynced',
+            SELECT_MODE: 'br_word_select_mode',
+            PICKER_POS: 'br_word_picker_pos'
+        };
 
         let sessions = [];
         let currentSessionId = null;
@@ -582,7 +1055,6 @@ CRITICAL RULES for chunking output:
                 currentSessionId = null;
                 createNewSession();
             } else if (currentSessionId === id) {
-                // 削除したのが現在開いているタブなら隣のタブへ移動
                 const nextSession = sessions[Math.min(idx, sessions.length - 1)];
                 currentSessionId = null;
                 switchSession(nextSession.id);
@@ -624,11 +1096,9 @@ CRITICAL RULES for chunking output:
             sessions.forEach(session => {
                 const isActive = session.id === currentSessionId;
 
-                // 外枠（背景に赤い削除ボタンを配置）
                 const wrapper = document.createElement('div');
                 wrapper.className = 'relative overflow-hidden rounded-lg bg-red-600 select-none flex-shrink-0';
 
-                // スワイプ時に背面から現れる削除ボタン
                 const bgDeleteBtn = document.createElement('button');
                 bgDeleteBtn.type = 'button';
                 bgDeleteBtn.className = 'absolute inset-y-0 right-0 w-16 bg-red-600 hover:bg-red-500 text-white text-[12px] font-bold flex items-center justify-center z-0';
@@ -639,7 +1109,6 @@ CRITICAL RULES for chunking output:
                 };
                 wrapper.appendChild(bgDeleteBtn);
 
-                // 前面のスライド可能なタブ本体
                 const itemRow = document.createElement('div');
                 itemRow.className = `relative z-10 flex items-center justify-between w-full px-3 py-2.5 text-[14px] transition-transform duration-200 cursor-pointer group ${isActive ? 'bg-gray-800 dark:bg-gray-700 text-white font-semibold' : 'bg-gray-900 dark:bg-[#141416] text-gray-400 hover:bg-gray-800 hover:text-gray-200'}`;
 
@@ -648,7 +1117,6 @@ CRITICAL RULES for chunking output:
                 titleSpan.textContent = (session.isProcessing ? '⏳ ' : '') + session.title;
                 itemRow.appendChild(titleSpan);
 
-                // PCやワンタップ削除用の小さなゴミ箱/×アイコン
                 const quickDelBtn = document.createElement('button');
                 quickDelBtn.type = 'button';
                 quickDelBtn.title = 'この履歴を削除';
@@ -660,7 +1128,6 @@ CRITICAL RULES for chunking output:
                 };
                 itemRow.appendChild(quickDelBtn);
 
-                // --- タッチ操作（左スワイプ ＆ 長押し）の制御 ---
                 let startX = 0;
                 let startY = 0;
                 let currentX = 0;
@@ -678,7 +1145,6 @@ CRITICAL RULES for chunking output:
                     longPressTriggered = false;
                     itemRow.style.transition = 'none';
 
-                    // 長押し判定タイマー（550ms）
                     pressTimer = setTimeout(() => {
                         longPressTriggered = true;
                         if (navigator.vibrate) navigator.vibrate(30);
@@ -693,16 +1159,13 @@ CRITICAL RULES for chunking output:
                     const dx = e.touches[0].clientX - startX;
                     const dy = e.touches[0].clientY - startY;
 
-                    // 指が一定以上動いたら長押しをキャンセル
                     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
                         clearTimeout(pressTimer);
                     }
 
-                    // 横方向の動きが縦方向より大きい場合はスワイプとみなす
                     if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
                         isSwiping = true;
                         let translate = (isOpened ? -64 : 0) + dx;
-                        // 右方向には行き過ぎないよう制限、左は最大140pxまで
                         if (translate > 0) translate = 0;
                         if (translate < -140) translate = -140;
                         currentX = translate;
@@ -716,28 +1179,23 @@ CRITICAL RULES for chunking output:
 
                     if (isSwiping) {
                         if (currentX < -115) {
-                            // 大きく左へ引き切った場合はそのまま削除
                             deleteSessionById(session.id);
                         } else if (currentX < -32) {
-                            // 削除ボタンが半分以上見えたら開いた状態で固定
                             itemRow.style.transform = 'translateX(-64px)';
                             isOpened = true;
                         } else {
-                            // 元に戻す
                             itemRow.style.transform = 'translateX(0px)';
                             isOpened = false;
                         }
                     }
                 });
 
-                // クリック（タップ）時の処理
                 itemRow.addEventListener('click', (e) => {
                     if (longPressTriggered || isSwiping) {
                         e.preventDefault();
                         return;
                     }
                     if (isOpened) {
-                        // 削除ボタンが開いている状態なら閉じるだけ
                         itemRow.style.transform = 'translateX(0px)';
                         isOpened = false;
                         return;
@@ -775,7 +1233,7 @@ CRITICAL RULES for chunking output:
         newTabBtn.addEventListener('click', createNewSession);
         
         clearCacheBtn.addEventListener('click', () => {
-            if (confirm("すべてのタブと履歴を削除します。\n※APIキーやモデルの設定は保持されます。\nよろしいですか？")) {
+            if (confirm("すべてのタブと履歴を削除します。\n※APIキーやモデルの設定・保存済英単語は保持されます。\nよろしいですか？")) {
                 localStorage.removeItem('bilingual_reader_sessions');
                 localStorage.removeItem('bilingual_reader_current_id');
                 sessions = [];
@@ -1375,6 +1833,643 @@ If the user asks a general question, put the context/question in 'sourceText' an
                 outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }, 100);
         }
+
+        // =========================================================
+        // フローティング単語ピッカー＆eitangoapp・Topic Lounge共有キャッシュ制御
+        // =========================================================
+        const wordPickerState = {
+            savedWords: [],
+            isWordSelectMode: false,
+            isWordListOpen: false,
+            editingWordIndex: null,
+            savedWordsPage: 0,
+            savedWordsPerPage: 20,
+            cachedSelection: '',
+            cachedSelectionTime: 0,
+            isWildcardMode: false,
+            wcText: ''
+        };
+        let cachedWcSelectionText = '';
+
+        const wpPopup = document.getElementById('word-picker-popup');
+        const wpHandle = document.getElementById('word-picker-handle');
+        const wpAddBtn = document.getElementById('wpAddBtn');
+        const wpListBtn = document.getElementById('word-picker-list-btn');
+        const wpWcCancelBtn = document.getElementById('word-picker-wc-cancel-btn');
+        const wpWcBtn = document.getElementById('word-picker-wc-btn');
+        const wpInput = document.getElementById('word-picker-input');
+        const wcSelectorWrap = document.getElementById('wc-selector-wrap');
+        const wcTextDisplay = document.getElementById('wc-text-display');
+        const wpListPanel = document.getElementById('word-picker-list-panel');
+        const wpListCount = document.getElementById('word-picker-list-count');
+        const wpListBody = document.getElementById('word-picker-list-body');
+        const wpListPagination = document.getElementById('word-picker-list-pagination');
+        const wpPagePrev = document.getElementById('word-picker-page-prev');
+        const wpPageInfo = document.getElementById('word-picker-page-info');
+        const wpPageNext = document.getElementById('word-picker-page-next');
+        const copySavedWordsBtn = document.getElementById('copySavedWordsBtn');
+        const clearSavedWordsBtn = document.getElementById('clearSavedWordsBtn');
+
+        function loadSharedSavedWords() {
+            try {
+                const raw = localStorage.getItem(SHARED_WORD_KEYS.SAVED_WORDS);
+                const parsed = raw ? JSON.parse(raw) : [];
+                wordPickerState.savedWords = Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                wordPickerState.savedWords = [];
+            }
+            updateSavedWordsUI();
+            if (wordPickerState.isWordListOpen) {
+                renderSavedWordsList();
+            }
+        }
+
+        function persistSharedSavedWords() {
+            try {
+                localStorage.setItem(SHARED_WORD_KEYS.SAVED_WORDS, JSON.stringify(wordPickerState.savedWords));
+                // eitangoapp 側でクラウド上書きを防ぎ「未同期の変更あり」と検知させる共通フラグ
+                localStorage.setItem(SHARED_WORD_KEYS.UNSYNCED_FLAG, 'true');
+            } catch (e) {
+                showError('ローカルストレージへの英単語保存に失敗しました。');
+            }
+            updateSavedWordsUI();
+        }
+
+        function updateSavedWordsUI() {
+            const count = wordPickerState.savedWords.length;
+            if (copySavedWordsBtn) {
+                copySavedWordsBtn.textContent = `保存済単語一括コピー (${count})`;
+            }
+            if (wpListCount) {
+                wpListCount.textContent = String(count);
+            }
+        }
+
+        function autoResizeWpTextarea(el, minH = 28, maxH = 120) {
+            if (!el) return;
+            el.style.height = 'auto';
+            const nextH = Math.min(Math.max(el.scrollHeight, minH), maxH);
+            el.style.height = `${nextH}px`;
+            el.style.overflowY = el.scrollHeight > maxH ? 'auto' : 'hidden';
+        }
+
+        function syncWpHandleSideWithScreen() {
+            if (!wpPopup || !wpHandle) return;
+            const topRow = wpPopup.querySelector('.wp-top-row');
+            if (!topRow) return;
+            const rect = wpPopup.getBoundingClientRect();
+            if (rect.left <= 56) {
+                if (topRow.lastElementChild !== wpHandle) topRow.appendChild(wpHandle);
+            } else {
+                if (topRow.firstElementChild !== wpHandle) topRow.insertBefore(wpHandle, topRow.firstElementChild);
+            }
+        }
+
+        function clampWordPickerPosition() {
+            if (!wpPopup || wpPopup.classList.contains('hidden')) return;
+            if (wpPopup.style.left !== '' || wpPopup.style.top !== '') {
+                const rect = wpPopup.getBoundingClientRect();
+                const maxX = Math.max(4, window.innerWidth - rect.width - 4);
+                const maxY = Math.max(4, window.innerHeight - rect.height - 4);
+                const x = Math.min(Math.max(4, rect.left), maxX);
+                const y = Math.min(Math.max(4, rect.top), maxY);
+                wpPopup.style.left = `${x}px`;
+                wpPopup.style.top = `${y}px`;
+            }
+            syncWpHandleSideWithScreen();
+        }
+
+        function restoreWordPickerPosition() {
+            if (!wpPopup) return;
+            try {
+                const posStr = localStorage.getItem(SHARED_WORD_KEYS.PICKER_POS);
+                if (!posStr) return;
+                const pos = JSON.parse(posStr);
+                const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 8);
+                const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 8);
+                const x = Math.min(Math.max(8, pos.x), maxX);
+                const y = Math.min(Math.max(8, pos.y), maxY);
+                wpPopup.style.left = `${x}px`;
+                wpPopup.style.top = `${y}px`;
+                wpPopup.style.right = 'auto';
+                wpPopup.style.bottom = 'auto';
+                syncWpHandleSideWithScreen();
+            } catch (e) {}
+        }
+
+        function setWordSelectMode(enabled, save = true) {
+            wordPickerState.isWordSelectMode = Boolean(enabled);
+            if (save) {
+                localStorage.setItem(SHARED_WORD_KEYS.SELECT_MODE, String(wordPickerState.isWordSelectMode));
+            }
+            if (!wpPopup) return;
+            if (wordPickerState.isWordSelectMode) {
+                wpPopup.classList.remove('hidden');
+                restoreWordPickerPosition();
+                autoResizeWpTextarea(wpInput, 28, 120);
+            } else {
+                if (wordPickerState.isWildcardMode) exitWildcardMode();
+                toggleSavedWordsList(false);
+                wpPopup.classList.add('hidden');
+            }
+        }
+
+        function setupWordPickerDrag() {
+            if (!wpPopup || !wpHandle) return;
+            let isDragging = false;
+            let offsetX = 0;
+            let offsetY = 0;
+
+            const startDrag = (clientX, clientY) => {
+                const rect = wpPopup.getBoundingClientRect();
+                isDragging = true;
+                offsetX = clientX - rect.left;
+                offsetY = clientY - rect.top;
+                wpPopup.style.left = `${rect.left}px`;
+                wpPopup.style.top = `${rect.top}px`;
+                wpPopup.style.right = 'auto';
+                wpPopup.style.bottom = 'auto';
+            };
+
+            const moveDrag = (clientX, clientY) => {
+                if (!isDragging) return;
+                const maxX = Math.max(0, window.innerWidth - wpPopup.offsetWidth - 4);
+                const maxY = Math.max(0, window.innerHeight - wpPopup.offsetHeight - 4);
+                const newX = Math.min(Math.max(4, clientX - offsetX), maxX);
+                const newY = Math.min(Math.max(4, clientY - offsetY), maxY);
+                wpPopup.style.left = `${newX}px`;
+                wpPopup.style.top = `${newY}px`;
+                syncWpHandleSideWithScreen();
+            };
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                syncWpHandleSideWithScreen();
+                const rect = wpPopup.getBoundingClientRect();
+                localStorage.setItem(SHARED_WORD_KEYS.PICKER_POS, JSON.stringify({ x: rect.left, y: rect.top }));
+            };
+
+            wpHandle.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            });
+            document.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+            document.addEventListener('mouseup', endDrag);
+
+            wpHandle.addEventListener('touchstart', (e) => {
+                const t = e.touches[0];
+                startDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const t = e.touches[0];
+                moveDrag(t.clientX, t.clientY);
+            }, { passive: true });
+            document.addEventListener('touchend', endDrag);
+        }
+
+        // *追加（標準テキスト範囲選択 → 「更新」で選択部分を * に置換）
+        function startWildcardMode() {
+            const text = wpInput ? wpInput.value : '';
+            if (!text || !text.trim()) {
+                showToast('対象の文字列を入力または選択してください');
+                return;
+            }
+
+            wordPickerState.wcText = text;
+            cachedWcSelectionText = '';
+            wordPickerState.isWildcardMode = true;
+
+            wpWcBtn.textContent = '更新';
+            wpWcBtn.classList.add('editing');
+            wpWcCancelBtn.classList.remove('hidden');
+            wpInput.classList.add('hidden');
+            wcSelectorWrap.classList.remove('hidden');
+
+            wcTextDisplay.textContent = text;
+            requestAnimationFrame(() => clampWordPickerPosition());
+            showToast('消したい部分を指で範囲選択して「更新」を押してください');
+        }
+
+        function exitWildcardMode() {
+            wordPickerState.isWildcardMode = false;
+            cachedWcSelectionText = '';
+            wpWcBtn.textContent = '*追加';
+            wpWcBtn.classList.remove('editing');
+            wpWcCancelBtn.classList.add('hidden');
+            wcSelectorWrap.classList.add('hidden');
+            wpInput.classList.remove('hidden');
+            autoResizeWpTextarea(wpInput, 28, 120);
+            requestAnimationFrame(() => clampWordPickerPosition());
+        }
+
+        function applyWildcardSelection() {
+            if (!wordPickerState.isWildcardMode) return;
+
+            const sel = window.getSelection();
+            let selectedRaw = sel ? sel.toString() : '';
+
+            if (!selectedRaw || !selectedRaw.trim()) {
+                selectedRaw = cachedWcSelectionText;
+            }
+
+            if (!selectedRaw || !selectedRaw.trim()) {
+                showToast('先に範囲選択してから「更新」を押してください');
+                return;
+            }
+
+            const fullText = wordPickerState.wcText;
+            let nextText = '';
+
+            if (sel && sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                if (wcTextDisplay.contains(range.startContainer) && wcTextDisplay.contains(range.endContainer)) {
+                    const preRange = document.createRange();
+                    preRange.setStart(wcTextDisplay.firstChild || wcTextDisplay, 0);
+                    preRange.setEnd(range.startContainer, range.startOffset);
+                    const startOffset = preRange.toString().length;
+                    const selectedLen = range.toString().length;
+
+                    if (selectedLen > 0 && startOffset >= 0 && startOffset + selectedLen <= fullText.length) {
+                        nextText = fullText.slice(0, startOffset) + '*' + fullText.slice(startOffset + selectedLen);
+                    }
+                }
+            }
+
+            if (!nextText) {
+                const trimmedTarget = selectedRaw.trim();
+                const idx = fullText.indexOf(selectedRaw);
+                if (idx !== -1) {
+                    nextText = fullText.slice(0, idx) + '*' + fullText.slice(idx + selectedRaw.length);
+                } else {
+                    const trimIdx = fullText.indexOf(trimmedTarget);
+                    if (trimIdx !== -1) {
+                        nextText = fullText.slice(0, trimIdx) + '*' + fullText.slice(trimIdx + trimmedTarget.length);
+                    } else {
+                        const escaped = trimmedTarget.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+                        const re = new RegExp(escaped);
+                        if (re.test(fullText)) {
+                            nextText = fullText.replace(re, '*');
+                        }
+                    }
+                }
+            }
+
+            if (!nextText) {
+                showToast('選択した部分が元テキスト内に見つかりませんでした');
+                return;
+            }
+
+            wpInput.value = nextText;
+            if (sel && sel.removeAllRanges) {
+                try { sel.removeAllRanges(); } catch (e) {}
+            }
+            exitWildcardMode();
+            showToast(`「${selectedRaw.trim()}」を * に更新しました`);
+        }
+
+        function captureCurrentSelectionForWp() {
+            if (wordPickerState.isWildcardMode) return;
+            if (document.activeElement === wpInput) return;
+            const sel = window.getSelection();
+            const text = sel ? sel.toString().trim() : '';
+            if (text) {
+                const normalized = text.replace(/\s+/g, ' ').trim();
+                wordPickerState.cachedSelection = normalized;
+                wordPickerState.cachedSelectionTime = Date.now();
+                if (wpInput && !wpInput.value.trim()) {
+                    wpInput.value = normalized;
+                    autoResizeWpTextarea(wpInput, 28, 120);
+                }
+            }
+        }
+
+        function addSelectedWordToSharedList() {
+            if (wordPickerState.isWildcardMode) {
+                applyWildcardSelection();
+            }
+            loadSharedSavedWords();
+
+            const sel = window.getSelection();
+            let text = wpInput ? wpInput.value.trim() : '';
+            if (!text) text = sel ? sel.toString().trim() : '';
+            if (!text && wordPickerState.cachedSelection && (Date.now() - wordPickerState.cachedSelectionTime < 2500)) {
+                text = wordPickerState.cachedSelection;
+            }
+
+            if (!text) {
+                showToast('単語を範囲選択または入力してください');
+                return;
+            }
+
+            const normalized = text.replace(/\s+/g, ' ').trim();
+            const isDuplicate = wordPickerState.savedWords.some(w => w.toLowerCase() === normalized.toLowerCase());
+
+            if (isDuplicate) {
+                if (!confirm(`「${normalized}」はすでに保存済みです（共通単語帳内）。\n重複して追加しますか？`)) {
+                    return;
+                }
+            }
+
+            wordPickerState.savedWords.push(normalized);
+            wordPickerState.editingWordIndex = null;
+            wordPickerState.savedWordsPage = 0;
+            persistSharedSavedWords();
+            wordPickerState.cachedSelection = '';
+
+            if (wpInput) {
+                wpInput.value = '';
+                autoResizeWpTextarea(wpInput, 28, 120);
+                if (document.activeElement === wpInput) wpInput.blur();
+            }
+            if (sel && sel.removeAllRanges) {
+                try { sel.removeAllRanges(); } catch (e) {}
+            }
+            if (wordPickerState.isWordListOpen) {
+                renderSavedWordsList();
+            }
+            showToast(`単語追加: ${normalized} (${wordPickerState.savedWords.length}件)`);
+        }
+
+        function toggleSavedWordsList(forceState = null) {
+            const nextState = (typeof forceState === 'boolean') ? forceState : !wordPickerState.isWordListOpen;
+            wordPickerState.isWordListOpen = nextState;
+
+            if (wordPickerState.isWordListOpen) {
+                loadSharedSavedWords();
+                wordPickerState.editingWordIndex = null;
+                wordPickerState.savedWordsPage = 0;
+                wpPopup.classList.add('list-open');
+                wpListPanel.classList.remove('hidden');
+                wpListBtn.classList.add('active');
+                wpListBtn.textContent = '閉じる';
+                renderSavedWordsList();
+                requestAnimationFrame(() => clampWordPickerPosition());
+            } else {
+                wordPickerState.editingWordIndex = null;
+                wpPopup.classList.remove('list-open');
+                wpListPanel.classList.add('hidden');
+                wpListBtn.classList.remove('active');
+                wpListBtn.textContent = '一覧表示';
+                restoreWordPickerPosition();
+            }
+        }
+
+        function renderSavedWordsList() {
+            wpListCount.textContent = String(wordPickerState.savedWords.length);
+            wpListBody.innerHTML = '';
+
+            if (wordPickerState.savedWords.length === 0) {
+                wpListBody.innerHTML = '<div class="saved-word-empty">保存されている単語はありません。</div>';
+                wpListPagination.classList.add('hidden');
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(wordPickerState.savedWords.length / wordPickerState.savedWordsPerPage));
+            if (wordPickerState.savedWordsPage >= totalPages) wordPickerState.savedWordsPage = totalPages - 1;
+            if (wordPickerState.savedWordsPage < 0) wordPickerState.savedWordsPage = 0;
+
+            wpListPagination.classList.remove('hidden');
+            wpPageInfo.textContent = `${wordPickerState.savedWordsPage + 1} / ${totalPages}`;
+            wpPagePrev.disabled = (wordPickerState.savedWordsPage === 0);
+            wpPageNext.disabled = (wordPickerState.savedWordsPage >= totalPages - 1);
+
+            const startOffset = wordPickerState.savedWordsPage * wordPickerState.savedWordsPerPage;
+            const endOffset = Math.min(startOffset + wordPickerState.savedWordsPerPage, wordPickerState.savedWords.length);
+
+            for (let offset = startOffset; offset < endOffset; offset++) {
+                const idx = wordPickerState.savedWords.length - 1 - offset;
+                const word = wordPickerState.savedWords[idx];
+                const isEditing = (wordPickerState.editingWordIndex === idx);
+
+                const row = document.createElement('div');
+                row.className = 'saved-word-row';
+
+                const actions = document.createElement('div');
+                actions.className = 'saved-word-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = `saved-word-action-btn ${isEditing ? 'saved-word-btn-done' : 'saved-word-btn-edit'}`;
+                editBtn.textContent = isEditing ? '完了' : '編集';
+                editBtn.onclick = () => {
+                    if (isEditing) {
+                        const inputEl = document.getElementById(`br-saved-word-edit-${idx}`);
+                        if (!inputEl) {
+                            wordPickerState.editingWordIndex = null;
+                            renderSavedWordsList();
+                            return;
+                        }
+                        const updated = inputEl.value.replace(/\s+/g, ' ').trim();
+                        if (!updated) {
+                            showError('空文字では保存できません。削除する場合は「戻す」後に「削除」を押してください。');
+                            inputEl.focus();
+                            return;
+                        }
+                        inputEl.blur();
+                        wordPickerState.savedWords[idx] = updated;
+                        wordPickerState.editingWordIndex = null;
+                        persistSharedSavedWords();
+                        renderSavedWordsList();
+                        showToast(`更新: ${updated}`);
+                    } else {
+                        wordPickerState.editingWordIndex = idx;
+                        renderSavedWordsList();
+                    }
+                };
+                actions.appendChild(editBtn);
+
+                if (!isEditing) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'saved-word-action-btn saved-word-btn-del';
+                    delBtn.textContent = '削除';
+                    delBtn.onclick = () => {
+                        if (!confirm(`「${word}」を削除しますか？`)) return;
+                        wordPickerState.savedWords.splice(idx, 1);
+                        wordPickerState.editingWordIndex = null;
+                        persistSharedSavedWords();
+                        renderSavedWordsList();
+                        showToast(`削除: ${word} (残り${wordPickerState.savedWords.length}件)`);
+                    };
+                    actions.appendChild(delBtn);
+                }
+
+                row.appendChild(actions);
+
+                if (isEditing) {
+                    const textarea = document.createElement('textarea');
+                    textarea.id = `br-saved-word-edit-${idx}`;
+                    textarea.className = 'saved-word-edit-input';
+                    textarea.rows = 1;
+                    textarea.value = word;
+                    textarea.oninput = () => autoResizeWpTextarea(textarea, 26, 200);
+                    textarea.onkeydown = (e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                            e.preventDefault();
+                            editBtn.click();
+                        } else if (e.key === 'Escape') {
+                            e.preventDefault();
+                            wordPickerState.editingWordIndex = null;
+                            renderSavedWordsList();
+                        }
+                    };
+                    row.appendChild(textarea);
+
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.type = 'button';
+                    cancelBtn.className = 'saved-word-action-btn saved-word-btn-cancel';
+                    cancelBtn.textContent = '戻す';
+                    cancelBtn.onclick = () => {
+                        wordPickerState.editingWordIndex = null;
+                        renderSavedWordsList();
+                    };
+                    row.appendChild(cancelBtn);
+
+                    requestAnimationFrame(() => {
+                        autoResizeWpTextarea(textarea, 26, 200);
+                        textarea.focus();
+                        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+                    });
+                } else {
+                    const textDiv = document.createElement('div');
+                    textDiv.className = 'saved-word-text';
+                    textDiv.textContent = word;
+                    row.appendChild(textDiv);
+                }
+
+                wpListBody.appendChild(row);
+            }
+        }
+
+        function initWordPickerModule() {
+            loadSharedSavedWords();
+            setupWordPickerDrag();
+
+            wpAddBtn.addEventListener('touchstart', captureCurrentSelectionForWp, { passive: true });
+            wpAddBtn.addEventListener('click', addSelectedWordToSharedList);
+            wpListBtn.addEventListener('click', () => toggleSavedWordsList());
+            wpWcBtn.addEventListener('click', () => {
+                if (wordPickerState.isWildcardMode) applyWildcardSelection();
+                else startWildcardMode();
+            });
+            wpWcCancelBtn.addEventListener('click', () => exitWildcardMode());
+
+            wpInput.addEventListener('input', () => {
+                autoResizeWpTextarea(wpInput, 28, 120);
+                clampWordPickerPosition();
+            });
+            wpInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    addSelectedWordToSharedList();
+                }
+            });
+
+            wpPagePrev.addEventListener('click', () => {
+                if (wordPickerState.savedWordsPage <= 0) return;
+                wordPickerState.savedWordsPage--;
+                wordPickerState.editingWordIndex = null;
+                renderSavedWordsList();
+                wpListBody.scrollTop = 0;
+            });
+            wpPageNext.addEventListener('click', () => {
+                const totalPages = Math.max(1, Math.ceil(wordPickerState.savedWords.length / wordPickerState.savedWordsPerPage));
+                if (wordPickerState.savedWordsPage >= totalPages - 1) return;
+                wordPickerState.savedWordsPage++;
+                wordPickerState.editingWordIndex = null;
+                renderSavedWordsList();
+                wpListBody.scrollTop = 0;
+            });
+
+            document.querySelectorAll('input[name="word-select-mode"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    setWordSelectMode(e.target.value === 'on', true);
+                });
+            });
+
+            copySavedWordsBtn.addEventListener('click', async () => {
+                loadSharedSavedWords();
+                if (wordPickerState.savedWords.length === 0) {
+                    showError('保存されている単語はありません。');
+                    return;
+                }
+                await copyToClipboard(
+                    wordPickerState.savedWords.join('\n'),
+                    `${wordPickerState.savedWords.length}件の単語をコピーしました！`
+                );
+            });
+
+            clearSavedWordsBtn.addEventListener('click', () => {
+                loadSharedSavedWords();
+                if (wordPickerState.savedWords.length === 0) {
+                    showError('削除する単語はありません。');
+                    return;
+                }
+                if (confirm(`保存済みの単語 ${wordPickerState.savedWords.length}件 をすべて削除しますか？\n（※共通単語帳からも削除されます）`)) {
+                    wordPickerState.savedWords = [];
+                    wordPickerState.editingWordIndex = null;
+                    wordPickerState.savedWordsPage = 0;
+                    persistSharedSavedWords();
+                    if (wordPickerState.isWordListOpen) renderSavedWordsList();
+                    showToast('保存済み単語を一括削除しました');
+                }
+            });
+
+            const syncSelectionToWpInput = () => {
+                const sel = window.getSelection();
+                if (wordPickerState.isWildcardMode) {
+                    const txt = sel ? sel.toString() : '';
+                    if (txt && txt.trim().length > 0) {
+                        cachedWcSelectionText = txt;
+                    }
+                    return;
+                }
+
+                if (!wordPickerState.isWordSelectMode) return;
+                if (document.activeElement === wpInput) return;
+
+                if (!sel || sel.isCollapsed) return;
+
+                if (wpPopup && ((sel.anchorNode && wpPopup.contains(sel.anchorNode)) || (sel.focusNode && wpPopup.contains(sel.focusNode)))) {
+                    return;
+                }
+
+                const text = sel.toString().trim();
+                if (text) {
+                    const normalized = text.replace(/\s+/g, ' ').trim();
+                    wordPickerState.cachedSelection = normalized;
+                    wordPickerState.cachedSelectionTime = Date.now();
+                    if (wpInput) {
+                        wpInput.value = normalized;
+                        autoResizeWpTextarea(wpInput, 28, 120);
+                    }
+                }
+            };
+
+            document.addEventListener('selectionchange', syncSelectionToWpInput);
+            document.addEventListener('mouseup', () => setTimeout(syncSelectionToWpInput, 10));
+            document.addEventListener('touchend', () => setTimeout(syncSelectionToWpInput, 50), { passive: true });
+
+            // 別タブ（eitangoapp・Topic Lounge）で vocab_saved_words が変更されたときに即時同期
+            window.addEventListener('storage', (e) => {
+                if (e.key === SHARED_WORD_KEYS.SAVED_WORDS) {
+                    loadSharedSavedWords();
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (wordPickerState.isWordSelectMode) clampWordPickerPosition();
+            });
+
+            const savedMode = localStorage.getItem(SHARED_WORD_KEYS.SELECT_MODE) === 'true';
+            const targetRadio = document.querySelector(`input[name="word-select-mode"][value="${savedMode ? 'on' : 'off'}"]`);
+            if (targetRadio) targetRadio.checked = true;
+            setWordSelectMode(savedMode, false);
+        }
+
+        initWordPickerModule();
 
         function showToast(msg = "コピーしました") {
             toast.textContent = msg;
