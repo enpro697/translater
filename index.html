@@ -2092,7 +2092,7 @@ If the user asks a general question, put the context/question in 'sourceText' an
                     const selectedLen = range.toString().length;
 
                     if (selectedLen > 0 && startOffset >= 0 && startOffset + selectedLen <= fullText.length) {
-                        nextText = fullText.slice(0, startOffset) + '*' + fullText.slice(startOffset + selectedLen);
+                        nextText = fullText.slice(0, startOffset) + ' * ' + fullText.slice(startOffset + selectedLen);
                     }
                 }
             }
@@ -2101,16 +2101,16 @@ If the user asks a general question, put the context/question in 'sourceText' an
                 const trimmedTarget = selectedRaw.trim();
                 const idx = fullText.indexOf(selectedRaw);
                 if (idx !== -1) {
-                    nextText = fullText.slice(0, idx) + '*' + fullText.slice(idx + selectedRaw.length);
+                    nextText = fullText.slice(0, idx) + ' * ' + fullText.slice(idx + selectedRaw.length);
                 } else {
                     const trimIdx = fullText.indexOf(trimmedTarget);
                     if (trimIdx !== -1) {
-                        nextText = fullText.slice(0, trimIdx) + '*' + fullText.slice(trimIdx + trimmedTarget.length);
+                        nextText = fullText.slice(0, trimIdx) + ' * ' + fullText.slice(trimIdx + trimmedTarget.length);
                     } else {
                         const escaped = trimmedTarget.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
                         const re = new RegExp(escaped);
                         if (re.test(fullText)) {
-                            nextText = fullText.replace(re, '*');
+                            nextText = fullText.replace(re, ' * ');
                         }
                     }
                 }
