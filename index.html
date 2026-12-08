@@ -266,19 +266,6 @@
         .dark #word-picker-list-panel {
             border-top-color: #374151;
         }
-        /* 保存済み単語一覧パネル */
-        #word-picker-list-panel {
-            display: flex;
-            flex-direction: column;
-            height: 46vh;
-            max-height: calc(100vh - 160px);
-            min-height: 0;
-            overflow: hidden;
-            border-top: 1px solid #e5e7eb;
-            padding-top: 6px;
-            margin-top: 2px;
-            box-sizing: border-box;
-        }
         #word-picker-list-panel.hidden {
             display: none !important;
         }
@@ -586,7 +573,10 @@
                         </div>
 
                         <div class="flex flex-col gap-1">
-                            <label class="text-[13px] text-gray-700 dark:text-gray-300 font-semibold">AIへの指示文 (編集可能)</label>
+                            <div class="flex justify-between items-center">
+                                <label class="text-[13px] text-gray-700 dark:text-gray-300 font-semibold">AIへの指示文 (編集可能)</label>
+                                <span class="text-[11px] text-[#007AFF] dark:text-[#60A5FA]">※どんな指示でも自動で日英対訳形式になります</span>
+                            </div>
                             <textarea id="promptInput" rows="7" class="w-full p-3 text-[14px] bg-gray-50 dark:bg-[#2C2C2E] rounded border border-gray-200 dark:border-gray-700 outline-none resize-none leading-relaxed dark:text-white"></textarea>
                         </div>
 
@@ -617,7 +607,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>
-                            <span id="toggleTranslationText">回答(訳文)を非表示</span>
+                            <span id="toggleTranslationText">日本語訳を非表示</span>
                         </button>
                     </div>
                     <div id="resultsContainer" class="flex flex-col gap-4"></div>
@@ -726,24 +716,47 @@
     </div>
 
     <script>
-        const DEFAULT_PROMPT = `You are a versatile bilingual AI assistant optimized for mobile reading. 
-Analyze the user's input (text, questions, or OCR-extracted book passages) and respond appropriately.
+        // デフォルト指示文（ユーザーが自由にキャラ設定や質問応答ルールへ書き換え可能）
+        const DEFAULT_PROMPT = `【基本モード：忠実な日英対訳】
+入力されたテキストまたは画像内の文章をそのまま忠実に翻訳し、対訳を作成してください。
+・入力が英語の場合：原文の英語をそのまま保持し、自然な日本語訳をつけてください（OCRの不要な改行ノイズは整形すること）。
+・入力が日本語の場合：自然な英語訳を作成し、元の日本語と対にしてください。
+・入力がそれ以外の言語の場合：英語訳と日本語訳のペアを作成してください。
+・余計な前置き、挨拶、解説は一切追加せず、内容の翻訳のみを行ってください。`;
 
-If the user wants translation:
-- Identify the source language.
-- If it's English, translate to Japanese.
-- If it's Japanese, translate to English.
-- If it's another language, translate to Japanese.
-- Clean up any minor OCR line-break artifacts so sentences read naturally.
+        // どんなユーザー指示であっても必ず「英語（上段）＋日本語（下段）」の対訳構造を維持させる不変のシステム制約
+        const IMMUTABLE_BILINGUAL_SYSTEM_RULE = `
 
-If the user asks a general question or gives instructions:
-- Answer them helpfully in the same language they used, or Japanese if appropriate.
+================================================================
+[SYSTEM OUTPUT CONTRACT - HIGHEST PRIORITY / NON-NEGOTIABLE]
+Regardless of the user's custom persona, roleplay, Q&A, commentary, or translation instructions above, you MUST strictly obey the following output structure:
 
-CRITICAL RULES for chunking output:
-- Divide long texts or explanations into logical chunks of roughly 7 to 8 lines.
-- The maximum length of a single chunk MUST NOT exceed 10 lines.
-- ALWAYS split at natural sentence boundaries.
-`;
+1. EVERY SINGLE OUTPUT BLOCK MUST BE A BILINGUAL ENGLISH-JAPANESE PAIR:
+   - "en": The English text for this block.
+     * If the task is translating English input -> the clean original English passage.
+     * If the task is translating Japanese input -> the natural English translation.
+     * If the task is Q&A, explanation, or character roleplay -> the character's dialogue / answer written in natural, expressive English matching the persona.
+   - "ja": The exact corresponding Japanese text for this block.
+     * Must correspond 1-to-1 in meaning and tone to the "en" field in the same object.
+     * NEVER put both English and Japanese together inside "en" or inside "ja". Keep "en" strictly English and "ja" strictly Japanese.
+   - "speaker": Character or speaker name (e.g., "日乃竜胆", "月凪惟緒", or speaker from text). Leave as "" if no specific character or speaker applies.
+
+2. CHUNKING & LENGTH RULES (FOR MOBILE READING):
+   - Divide long passages, multi-turn character dialogues, or detailed answers into logical chunks of roughly 7 to 8 lines each.
+   - A single block's "en" or "ja" MUST NOT exceed 10 lines.
+   - ALWAYS split at natural sentence or speaker boundaries so each card displays a clean, synchronized English-Japanese pair.
+
+3. JSON FORMAT ONLY:
+   Respond ONLY with a valid JSON array. Do NOT wrap in markdown code fences or add extra commentary outside the JSON.
+   Schema:
+   [
+     {
+       "speaker": "Speaker Name or empty string",
+       "en": "English text segment ONLY",
+       "ja": "Corresponding Japanese text segment ONLY"
+     }
+   ]
+================================================================`;
 
         const SHARED_WORD_KEYS = {
             SAVED_WORDS: 'vocab_saved_words',
@@ -1060,7 +1073,6 @@ CRITICAL RULES for chunking output:
             saveStateToStorage();
         }
 
-        // 個別タブの削除処理
         function deleteSessionById(id) {
             const idx = sessions.findIndex(s => s.id === id);
             if (idx === -1) return;
@@ -1106,7 +1118,6 @@ CRITICAL RULES for chunking output:
             }
         }
 
-        // タブ一覧の描画（左スワイプ・長押し・個別削除ボタン対応）
         function renderTabList() {
             tabList.innerHTML = '';
             sessions.forEach(session => {
@@ -1232,10 +1243,10 @@ CRITICAL RULES for chunking output:
             });
 
             if (isTranslationVisible) {
-                toggleTranslationText.textContent = '回答(訳文)を非表示';
+                toggleTranslationText.textContent = '日本語訳を非表示';
                 toggleEyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />`;
             } else {
-                toggleTranslationText.textContent = '回答(訳文)を表示';
+                toggleTranslationText.textContent = '日本語訳を表示';
                 toggleEyeIcon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />`;
             }
         }
@@ -1532,12 +1543,24 @@ CRITICAL RULES for chunking output:
             }
         }
 
+        // 旧データ形式（sourceText/translatedText）との後方互換ヘルパー
+        function normalizeBlockFields(block) {
+            const enText = (block.en !== undefined ? block.en : block.sourceText) || '';
+            const jaText = (block.ja !== undefined ? block.ja : block.translatedText) || '';
+            return {
+                speaker: block.speaker || '',
+                en: enText,
+                ja: jaText
+            };
+        }
+
         function formatSessionResults(results) {
             let text = "";
-            results.forEach(block => {
+            results.forEach(rawBlock => {
+                const block = normalizeBlockFields(rawBlock);
                 if (block.speaker) text += `(${block.speaker})\n`;
-                if (block.sourceText) text += `${block.sourceText}\n\n`;
-                if (block.translatedText) text += `${block.translatedText}\n\n`;
+                if (block.en) text += `${block.en}\n\n`;
+                if (block.ja) text += `${block.ja}\n\n`;
             });
             return text.trim();
         }
@@ -1563,12 +1586,13 @@ CRITICAL RULES for chunking output:
         });
 
         window.copyCardById = function(cardId) {
-            const block = window[cardId];
-            if (!block) return;
+            const rawBlock = window[cardId];
+            if (!rawBlock) return;
+            const block = normalizeBlockFields(rawBlock);
             let text = "";
             if (block.speaker) text += `(${block.speaker})\n`;
-            if (block.sourceText) text += `${block.sourceText}\n\n`;
-            if (block.translatedText) text += `${block.translatedText}`;
+            if (block.en) text += `${block.en}\n\n`;
+            if (block.ja) text += `${block.ja}`;
             copyToClipboard(text.trim(), "カードの内容をコピーしました");
         };
 
@@ -1623,7 +1647,7 @@ CRITICAL RULES for chunking output:
                 }
 
                 if (currentSessionId === targetSession.id) {
-                    updateTranslateButtonState(true, '翻訳中...');
+                    updateTranslateButtonState(true, '生成中...');
                 }
 
                 const responseObj = await callGeminiAPI(apiKey, textToSend, filesToSend, targetSession.prompt);
@@ -1695,24 +1719,15 @@ CRITICAL RULES for chunking output:
                 });
             });
 
-            const jsonInstruction = `\n\nYOU MUST RESPOND ONLY WITH A VALID JSON ARRAY. No explanations, no markdown blocks outside the JSON.
-Format:
-[
-  {
-    "speaker": "Speaker Name (or empty string. Use if applicable)",
-    "sourceText": "Original text segment, user query, or topic description",
-    "translatedText": "Translated text, answer, or your main response"
-  }
-]
-If the user asks a general question, put the context/question in 'sourceText' and your answer in 'translatedText'.`;
+            const fullSystemPrompt = (promptStr || DEFAULT_PROMPT) + IMMUTABLE_BILINGUAL_SYSTEM_RULE;
 
             const payload = {
                 contents: [{ parts: parts }],
                 systemInstruction: {
-                    parts: [{ text: promptStr + jsonInstruction }]
+                    parts: [{ text: fullSystemPrompt }]
                 },
                 generationConfig: {
-                    temperature: 0.2,
+                    temperature: 0.3,
                     responseMimeType: "application/json"
                 },
                 safetySettings: [
@@ -1762,8 +1777,8 @@ If the user asks a general question, put the context/question in 'sourceText' an
                         } catch (parseError) {
                             parsedResults = [{
                                 speaker: "",
-                                sourceText: "",
-                                translatedText: rawText
+                                en: "",
+                                ja: rawText
                             }];
                         }
                         return { results: parsedResults, usedModel: actualModel };
@@ -1796,7 +1811,8 @@ If the user asks a general question, put the context/question in 'sourceText' an
                 usedModelBadge.classList.add('hidden');
             }
 
-            dataArray.forEach(block => {
+            dataArray.forEach(rawBlock => {
+                const block = normalizeBlockFields(rawBlock);
                 const card = document.createElement('div');
                 card.className = "bg-white dark:bg-[#1C1C1E] rounded-[14px] shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden relative group";
 
@@ -1804,7 +1820,7 @@ If the user asks a general question, put the context/question in 'sourceText' an
                 if (block.speaker) {
                     speakerHtml = `
                         <div class="px-4 py-2.5 bg-gray-50 dark:bg-[#2C2C2E] border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
-                            <span class="text-[13px] font-semibold text-gray-500 dark:text-gray-400">${escapeHtml(block.speaker)}</span>
+                            <span class="text-[13px] font-semibold text-gray-600 dark:text-gray-300">${escapeHtml(block.speaker)}</span>
                         </div>
                     `;
                 }
@@ -1818,25 +1834,27 @@ If the user asks a general question, put the context/question in 'sourceText' an
                     </button>
                 `;
 
-                const sourceHtml = block.sourceText ? `
+                // 上段：常に英語テキスト（白文字）
+                const englishHtml = block.en ? `
                     <div class="text-[16px] text-gray-900 dark:text-gray-100 leading-relaxed font-sans pr-8">
-                        ${escapeHtml(block.sourceText).replace(/\n/g, '<br>')}
+                        ${escapeHtml(block.en).replace(/\n/g, '<br>')}
                     </div>
                 ` : '';
 
-                const translatedHtml = `
+                // 下段：常に日本語訳（青文字・表示切替対象）
+                const japaneseHtml = block.ja ? `
                     <div class="translated-content ${isTranslationVisible ? '' : 'hidden'} flex flex-col gap-3">
-                        ${block.sourceText ? '<div class="h-px bg-gray-100 dark:bg-gray-800 w-full"></div>' : ''}
+                        ${block.en ? '<div class="h-px bg-gray-100 dark:bg-gray-800 w-full"></div>' : ''}
                         <div class="text-[16px] text-[#007AFF] dark:text-[#60A5FA] leading-relaxed font-sans pr-8">
-                            ${escapeHtml(block.translatedText || '').replace(/\n/g, '<br>')}
+                            ${escapeHtml(block.ja).replace(/\n/g, '<br>')}
                         </div>
                     </div>
-                `;
+                ` : '';
 
                 const textHtml = `
                     <div class="p-4 flex flex-col gap-3 ${speakerHtml ? 'pt-4' : 'pt-5'}">
-                        ${sourceHtml}
-                        ${translatedHtml}
+                        ${englishHtml}
+                        ${japaneseHtml}
                     </div>
                 `;
 
@@ -1903,7 +1921,6 @@ If the user asks a general question, put the context/question in 'sourceText' an
         function persistSharedSavedWords() {
             try {
                 localStorage.setItem(SHARED_WORD_KEYS.SAVED_WORDS, JSON.stringify(wordPickerState.savedWords));
-                // eitangoapp 側でクラウド上書きを防ぎ「未同期の変更あり」と検知させる共通フラグ
                 localStorage.setItem(SHARED_WORD_KEYS.UNSYNCED_FLAG, 'true');
             } catch (e) {
                 showError('ローカルストレージへの英単語保存に失敗しました。');
@@ -2045,7 +2062,6 @@ If the user asks a general question, put the context/question in 'sourceText' an
             document.addEventListener('touchend', endDrag);
         }
 
-        // *追加（標準テキスト範囲選択 → 「更新」で選択部分を * に置換）
         function startWildcardMode() {
             const text = wpInput ? wpInput.value : '';
             if (!text || !text.trim()) {
@@ -2468,7 +2484,6 @@ If the user asks a general question, put the context/question in 'sourceText' an
             document.addEventListener('mouseup', () => setTimeout(syncSelectionToWpInput, 10));
             document.addEventListener('touchend', () => setTimeout(syncSelectionToWpInput, 50), { passive: true });
 
-            // 別タブ（eitangoapp・Topic Lounge）で vocab_saved_words が変更されたときに即時同期
             window.addEventListener('storage', (e) => {
                 if (e.key === SHARED_WORD_KEYS.SAVED_WORDS) {
                     loadSharedSavedWords();
