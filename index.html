@@ -266,6 +266,22 @@
         .dark #word-picker-list-panel {
             border-top-color: #374151;
         }
+        /* 保存済み単語一覧パネル */
+        #word-picker-list-panel {
+            display: flex;
+            flex-direction: column;
+            height: 46vh;
+            max-height: calc(100vh - 160px);
+            min-height: 0;
+            overflow: hidden;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 6px;
+            margin-top: 2px;
+            box-sizing: border-box;
+        }
+        #word-picker-list-panel.hidden {
+            display: none !important;
+        }
         .wp-list-header {
             display: flex;
             justify-content: space-between;
