@@ -506,7 +506,7 @@
                 <!-- 入力エリア -->
                 <section class="flex flex-col gap-3">
                     <div class="flex justify-between items-end px-1">
-                        <label for="inputText" class="text-[13px] text-gray-500 dark:text-gray-400 uppercase font-medium">テキスト / 画像ペースト（添付順を保持）</label>
+                        <label for="inputText" class="text-[13px] text-gray-500 dark:text-gray-400 uppercase font-medium">テキスト / 画像ペースト（縦長画像は自動分割）</label>
                         <button id="clearBtn" class="text-[15px] text-[#007AFF] dark:text-[#60A5FA] ios-btn">クリア</button>
                     </div>
                     <div class="bg-white dark:bg-[#1C1C1E] rounded-[10px] overflow-hidden shadow-sm border border-gray-200 dark:border-gray-800 focus-within:ring-2 focus-within:ring-[#007AFF]/30 transition-all">
@@ -1350,28 +1350,114 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
             showToast("設定を保存しました");
         });
 
+        // =========================================================
+        // 縦長スクリーンショットの自動分割処理（文字の極小化防止）
+        // =========================================================
+        function processAndSplitImageIfTall(fileOrBlob, baseName) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = (err) => reject(err);
+                reader.onload = () => {
+                    const dataUrl = reader.result;
+                    const mimeType = fileOrBlob.type || 'image/png';
+                    const rawBase64 = dataUrl.split(',')[1];
+
+                    if (!mimeType.startsWith('image/')) {
+                        resolve([{ name: baseName, mimeType, data: rawBase64 }]);
+                        return;
+                    }
+
+                    const img = new Image();
+                    img.onerror = () => resolve([{ name: baseName, mimeType, data: rawBase64 }]);
+                    img.onload = () => {
+                        const origW = img.width;
+                        const origH = img.height;
+
+                        // 高さが横幅の2.2倍以下の通常画像ならそのまま返す
+                        if (origH <= origW * 2.2) {
+                            resolve([{ name: baseName, mimeType, data: rawBase64 }]);
+                            return;
+                        }
+
+                        // 横幅が極端に大きい場合は最大1600pxに調整して文字の鮮明さと通信量のバランスを取る
+                        const maxTargetWidth = 1600;
+                        const scale = origW > maxTargetWidth ? (maxTargetWidth / origW) : 1;
+                        const targetW = Math.round(origW * scale);
+                        const targetH = Math.round(origH * scale);
+
+                        // 1枚あたりの標準高さ（横幅の約1.8倍：スマホ1画面〜1.2画面分相当）
+                        const sliceHeight = Math.round(targetW * 1.8);
+                        // 境界線で行の途中の文字が切れて読めなくなるのを防ぐため約6%重ねる
+                        const overlap = Math.round(sliceHeight * 0.06);
+                        const step = sliceHeight - overlap;
+
+                        const parts = [];
+                        let currentY = 0;
+                        let partIndex = 1;
+
+                        while (currentY < targetH) {
+                            let h = Math.min(sliceHeight, targetH - currentY);
+                            // 最後の残り端数が小さすぎる場合は前のスライスに吸収する
+                            if (targetH - (currentY + h) < sliceHeight * 0.25 && currentY + h < targetH) {
+                                h = targetH - currentY;
+                            }
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = targetW;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillRect(0, 0, targetW, h);
+
+                            const srcY = currentY / scale;
+                            const srcH = h / scale;
+                            ctx.drawImage(img, 0, srcY, origW, srcH, 0, 0, targetW, h);
+
+                            const sliceDataUrl = canvas.toDataURL('image/jpeg', 0.90);
+                            parts.push({
+                                name: `${baseName}_${partIndex}`,
+                                mimeType: 'image/jpeg',
+                                data: sliceDataUrl.split(',')[1]
+                            });
+
+                            if (currentY + h >= targetH) break;
+                            currentY += step;
+                            partIndex++;
+                        }
+
+                        resolve(parts);
+                    };
+                    img.src = dataUrl;
+                };
+                reader.readAsDataURL(fileOrBlob);
+            });
+        }
+
         window.addEventListener('paste', async (e) => {
             const items = (e.clipboardData || e.originalEvent.clipboardData).items;
             const session = sessions.find(s => s.id === currentSessionId);
             if (!session) return;
 
-            let imageFound = false;
+            let addedCount = 0;
+            let wasSplit = false;
             for (let index in items) {
                 const item = items[index];
                 if (item.kind === 'file' && item.type.startsWith('image/')) {
                     const blob = item.getAsFile();
-                    const b64Data = await fileToBase64(blob);
-                    session.attachedFiles.push({
-                        name: `ペースト画像_${session.attachedFiles.length + 1}`,
-                        mimeType: b64Data.mimeType,
-                        data: b64Data.data
-                    });
-                    imageFound = true;
+                    const baseName = `ペースト画像_${session.attachedFiles.length + 1}`;
+                    const processedParts = await processAndSplitImageIfTall(blob, baseName);
+                    if (processedParts.length > 1) wasSplit = true;
+                    session.attachedFiles.push(...processedParts);
+                    addedCount += processedParts.length;
                 }
             }
-            if (imageFound) {
+            if (addedCount > 0) {
                 renderPreviews(session);
-                showToast(`画像を添付しました (${session.attachedFiles.length}枚目)`);
+                if (wasSplit) {
+                    showToast(`縦長画像を${addedCount}枚に自動分割して添付しました`);
+                } else {
+                    showToast(`画像を添付しました (計${session.attachedFiles.length}枚)`);
+                }
             }
         });
 
@@ -1379,15 +1465,18 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
             const session = sessions.find(s => s.id === currentSessionId);
             if (!session) return;
 
+            let splitOccurred = false;
+            let addedCount = 0;
             for (const file of e.target.files) {
-                const b64Data = await fileToBase64(file);
-                session.attachedFiles.push({
-                    name: file.name,
-                    mimeType: b64Data.mimeType,
-                    data: b64Data.data
-                });
+                const processedParts = await processAndSplitImageIfTall(file, file.name);
+                if (processedParts.length > 1) splitOccurred = true;
+                session.attachedFiles.push(...processedParts);
+                addedCount += processedParts.length;
             }
             renderPreviews(session);
+            if (splitOccurred) {
+                showToast(`縦長画像を計${addedCount}枚に自動分割しました`);
+            }
             fileInput.value = '';
         });
 
@@ -1427,18 +1516,6 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
 
                 wrap.appendChild(delBtn);
                 previewContainer.appendChild(wrap);
-            });
-        }
-
-        function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve({
-                    mimeType: file.type,
-                    data: reader.result.split(',')[1]
-                });
-                reader.onerror = error => reject(error);
             });
         }
 
@@ -1809,7 +1886,6 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
 
             const containerRect = mainScrollContainer.getBoundingClientRect();
             const cardRect = targetCard.getBoundingClientRect();
-            // ヘッダー直下の余白（p-4相当の16px）を空けて配置
             const topGap = 16;
             const targetScrollTop = mainScrollContainer.scrollTop + (cardRect.top - containerRect.top) - topGap;
 
@@ -1889,7 +1965,6 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
                 card.addEventListener('click', (e) => {
                     if (e.target.closest('.card-copy-btn')) return;
 
-                    // ドラッグ・スワイプ操作だった場合は遷移しない
                     if (pointerDownPos) {
                         const dx = Math.abs(e.clientX - pointerDownPos.x);
                         const dy = Math.abs(e.clientY - pointerDownPos.y);
@@ -1897,7 +1972,6 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
                         if (dx > 8 || dy > 8) return;
                     }
 
-                    // 単語ピッカー用などでテキストを範囲選択中の場合は遷移しない
                     const sel = window.getSelection();
                     if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
                         return;
