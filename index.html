@@ -487,7 +487,7 @@
 
     <!-- メインエリア -->
     <div class="flex-1 flex flex-col h-full relative w-full overflow-hidden bg-[#F2F2F7] dark:bg-black">
-        <header class="bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex-none px-4 pb-3 flex items-center justify-between z-10">
+        <header id="appHeader" class="bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 flex-none px-4 pb-3 flex items-center justify-between z-10">
             <button id="menuBtn" class="md:hidden p-1.5 -ml-1 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg ios-btn">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
@@ -501,7 +501,7 @@
             </button>
         </header>
 
-        <main class="flex-1 overflow-y-auto p-4 md:p-6 w-full">
+        <main id="mainScrollContainer" class="flex-1 overflow-y-auto p-4 md:p-6 w-full">
             <div class="max-w-2xl mx-auto flex flex-col gap-6">
                 <!-- 入力エリア -->
                 <section class="flex flex-col gap-3">
@@ -595,8 +595,8 @@
                     </button>
                 </section>
 
-                <!-- 出力エリア -->
-                <section id="outputSection" class="flex flex-col gap-4 pb-12 hidden">
+                <!-- 出力エリア（最後のブロックもヘッダー直下までスクロールできるよう下部余白を確保） -->
+                <section id="outputSection" class="flex flex-col gap-4 pb-[70vh] hidden">
                     <div class="flex justify-between items-center px-1 mt-4 gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <h2 class="text-[13px] text-gray-500 dark:text-gray-400 uppercase font-medium flex-shrink-0">結果</h2>
@@ -732,19 +732,19 @@
 Regardless of the user's custom persona, roleplay, Q&A, commentary, or translation instructions above, you MUST strictly obey the following output structure:
 
 1. EVERY SINGLE OUTPUT BLOCK MUST BE A BILINGUAL ENGLISH-JAPANESE PAIR:
-   - "en": The English text for this block.
-     * If the task is translating English input -> the clean original English passage.
-     * If the task is translating Japanese input -> the natural English translation.
-     * If the task is Q&A, explanation, or character roleplay -> the character's dialogue / answer written in natural, expressive English matching the persona.
-   - "ja": The exact corresponding Japanese text for this block.
-     * Must correspond 1-to-1 in meaning and tone to the "en" field in the same object.
-     * NEVER put both English and Japanese together inside "en" or inside "ja". Keep "en" strictly English and "ja" strictly Japanese.
-   - "speaker": Character or speaker name (e.g., "日乃竜胆", "月凪惟緒", or speaker from text). Leave as "" if no specific character or speaker applies.
+  - "en": The English text for this block.
+    - If the task is translating English input -> the clean original English passage.
+    - If the task is translating Japanese input -> the natural English translation.
+    - If the task is Q&A, explanation, or character roleplay -> the character's dialogue / answer written in natural, expressive English matching the persona.
+  - "ja": The exact corresponding Japanese text for this block.
+    - Must correspond 1-to-1 in meaning and tone to the "en" field in the same object.
+    - NEVER put both English and Japanese together inside "en" or inside "ja". Keep "en" strictly English and "ja" strictly Japanese.
+  - "speaker": Character or speaker name (e.g., "日乃竜胆", "月凪惟緒", or speaker from text). Leave as "" if no specific character or speaker applies.
 
 2. CHUNKING & LENGTH RULES (FOR MOBILE READING):
-   - Divide long passages, multi-turn character dialogues, or detailed answers into logical chunks of roughly 7 to 8 lines each.
-   - A single block's "en" or "ja" MUST NOT exceed 10 lines.
-   - ALWAYS split at natural sentence or speaker boundaries so each card displays a clean, synchronized English-Japanese pair.
+- Divide long passages, multi-turn character dialogues, or detailed answers into logical chunks of roughly 7 to 8 lines each.
+  - A single block's "en" or "ja" MUST NOT exceed 10 lines.
+  - ALWAYS split at natural sentence or speaker boundaries so each card displays a clean, synchronized English-Japanese pair.
 
 3. JSON FORMAT ONLY:
    Respond ONLY with a valid JSON array. Do NOT wrap in markdown code fences or add extra commentary outside the JSON.
@@ -782,6 +782,8 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
         const usedModelBadge = document.getElementById('usedModelBadge');
         const activeModelIndicator = document.getElementById('activeModelIndicator');
         const ocrStatusIndicator = document.getElementById('ocrStatusIndicator');
+        const mainScrollContainer = document.getElementById('mainScrollContainer');
+        const appHeader = document.getElementById('appHeader');
         
         const toggleTranslationVisibilityBtn = document.getElementById('toggleTranslationVisibilityBtn');
         const toggleTranslationText = document.getElementById('toggleTranslationText');
@@ -1585,7 +1587,8 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
             copyToClipboard(combinedText, "全タブの結果を一括コピーしました");
         });
 
-        window.copyCardById = function(cardId) {
+        window.copyCardById = function(cardId, event) {
+            if (event) event.stopPropagation();
             const rawBlock = window[cardId];
             if (!rawBlock) return;
             const block = normalizeBlockFields(rawBlock);
@@ -1800,6 +1803,22 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
             }
         }
 
+        // 指定したブロック要素をヘッダー直下（約16pxの余白付き）へスムーズスクロールさせる
+        function scrollToBlockCard(targetCard) {
+            if (!targetCard || !mainScrollContainer) return;
+
+            const containerRect = mainScrollContainer.getBoundingClientRect();
+            const cardRect = targetCard.getBoundingClientRect();
+            // ヘッダー直下の余白（p-4相当の16px）を空けて配置
+            const topGap = 16;
+            const targetScrollTop = mainScrollContainer.scrollTop + (cardRect.top - containerRect.top) - topGap;
+
+            mainScrollContainer.scrollTo({
+                top: Math.max(0, targetScrollTop),
+                behavior: 'smooth'
+            });
+        }
+
         function renderResults(dataArray, modelName = '') {
             resultsContainer.innerHTML = '';
             if (!Array.isArray(dataArray) || dataArray.length === 0) return;
@@ -1811,10 +1830,11 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
                 usedModelBadge.classList.add('hidden');
             }
 
-            dataArray.forEach(rawBlock => {
+            dataArray.forEach((rawBlock, idx) => {
                 const block = normalizeBlockFields(rawBlock);
                 const card = document.createElement('div');
-                card.className = "bg-white dark:bg-[#1C1C1E] rounded-[14px] shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden relative group";
+                card.className = "bilingual-card bg-white dark:bg-[#1C1C1E] rounded-[14px] shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden relative group cursor-pointer transition-colors hover:border-gray-300 dark:hover:border-gray-700";
+                card.dataset.blockIndex = String(idx);
 
                 let speakerHtml = '';
                 if (block.speaker) {
@@ -1829,7 +1849,7 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
                 window[cardId] = block;
 
                 const copyBtnHtml = `
-                    <button class="absolute top-2 right-2 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 bg-white/80 dark:bg-black/80 rounded-md opacity-0 group-hover:opacity-100 transition-opacity ios-btn" onclick="copyCardById('${cardId}')">
+                    <button type="button" class="card-copy-btn absolute top-2 right-2 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 bg-white/80 dark:bg-black/80 rounded-md opacity-70 sm:opacity-0 group-hover:opacity-100 transition-opacity ios-btn z-10" onclick="copyCardById('${cardId}', event)">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                     </button>
                 `;
@@ -1859,12 +1879,47 @@ Regardless of the user's custom persona, roleplay, Q&A, commentary, or translati
                 `;
 
                 card.innerHTML = speakerHtml + copyBtnHtml + textHtml;
+
+                // ブロック押下でひとつ下のブロックへ遷移（テキスト範囲選択時・コピーボタン押下時は除外）
+                let pointerDownPos = null;
+                card.addEventListener('pointerdown', (e) => {
+                    pointerDownPos = { x: e.clientX, y: e.clientY };
+                });
+
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.card-copy-btn')) return;
+
+                    // ドラッグ・スワイプ操作だった場合は遷移しない
+                    if (pointerDownPos) {
+                        const dx = Math.abs(e.clientX - pointerDownPos.x);
+                        const dy = Math.abs(e.clientY - pointerDownPos.y);
+                        pointerDownPos = null;
+                        if (dx > 8 || dy > 8) return;
+                    }
+
+                    // 単語ピッカー用などでテキストを範囲選択中の場合は遷移しない
+                    const sel = window.getSelection();
+                    if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
+                        return;
+                    }
+
+                    const nextCard = card.nextElementSibling;
+                    if (nextCard && nextCard.classList.contains('bilingual-card')) {
+                        scrollToBlockCard(nextCard);
+                    }
+                });
+
                 resultsContainer.appendChild(card);
             });
 
             outputSection.classList.remove('hidden');
             setTimeout(() => {
-                outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const firstCard = resultsContainer.querySelector('.bilingual-card');
+                if (firstCard) {
+                    scrollToBlockCard(firstCard);
+                } else {
+                    outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }, 100);
         }
 
